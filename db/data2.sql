@@ -43,10 +43,10 @@ VALUES (
        );
 INSERT INTO public.achievements(
     achievement_type, achievement, description, badge, required_steps, required_distance, required_coins)
-VALUES ( 1, '10k STEPS', 'User walked 10,000 steps', 'photo', 10000, null, null);
+VALUES ( 2, '10k STEPS', 'User walked 10,000 steps', 'photo', 10000, null, null);
 INSERT INTO public.achievements(
     achievement_type, achievement, description, badge, required_steps, required_distance, required_coins)
-VALUES ( 2, '10k Dollars', 'Users contribute $10,000', 'photo', null, null,100000000 );
+VALUES ( 3, '10k Dollars', 'Users contribute $10,000', 'photo', null, null,100000000 );
 
 
 
@@ -126,18 +126,18 @@ ALTER TABLE public.user_goals
 --     ADD COLUMN is_processed BOOLEAN DEFAULT false;
 
 INSERT INTO public.entity_types(
-    type, description)
-VALUES ('SCHOOL_DIRECT', 'Pay directly to school athletic program');
+    entity_types_id,type, description)
+VALUES (1,'SCHOOL_DIRECT', 'Pay directly to school athletic program');
 
 INSERT INTO public.entity_types(
-    type, description)
-VALUES ('Collective', 'School Collective');
+    entity_types_id,type, description)
+VALUES (2,'Collective', 'School Collective');
 
 INSERT INTO public.entity_types(
-    type, description)
-VALUES ('SCHOLARSHIP', 'Paid to scholarship programs');
+    entity_types_id,type, description)
+VALUES (3,'SCHOLARSHIP', 'Paid to scholarship programs');
 
 INSERT INTO public.entity_types(
-    type, description)
-VALUES ('App', 'App default entity');
+    entity_types_id,type, description)
+VALUES (4,'App', 'App default entity');
 

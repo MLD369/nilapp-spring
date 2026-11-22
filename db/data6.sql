@@ -40,6 +40,7 @@ GROUP BY
     c.contribution_status_id,
     c.created_at;
 
+-- TODO remove when in production
 INSERT INTO public.user_streaks(
     user_id, current_streak, longest_streak, last_completed_date, streak_shields, created_at)
 VALUES ( 1, 10, 10, now(), 2, now());

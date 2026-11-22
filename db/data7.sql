@@ -76,7 +76,7 @@ VALUES ('Organization Network', 'The real-world parent organization or global no
 -- ============================================================================
 -- 2. POPULATE AFFILIATIONS (WITH ORIGINAL AND ADDED EXAMPLES)
 -- ============================================================================
-
+-- TODO hard code these defaults
 -- Federation
 INSERT INTO public.affiliations (name, affiliation_type_id, description) VALUES
 ('FIFA', v_fed_id, 'International Association Football Federation'),
@@ -223,6 +223,10 @@ INSERT INTO public.affiliations (name, affiliation_type_id, description) VALUES
 ('Goodwill Industries', v_org_net_id, 'Community-based workforce development organization network'),
 ('The Nature Conservancy', v_org_net_id, 'Global environmental non-profit network body');
 END $$;
+-- TODO remove when in production
+INSERT INTO public.entity_affiliations(
+    entity_id, affiliation_id)
+VALUES (1, 1);
 
 -- TODO make sure these are working
 -- 1. Create the entity_stats table
@@ -505,6 +509,7 @@ CREATE TABLE "payout_batch_statuses" (
 "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- TODO make sure these are used in the code NOT SURE IF TABLE IS USED
 INSERT INTO "payout_batch_statuses" ("status_code", "layman_description", "description") VALUES
 ('DRAFT', 'Created (Waiting for clearing date)', 'Default initial payout batch state upon creation'),
 ('PENDING_FINANCE_RELEASE', 'Ready for manager release', 'Reached or passed recommended cash-clearing date and awaiting financial release'),
@@ -577,7 +582,7 @@ ALTER TABLE public.users
 ALTER COLUMN first_name DROP NOT NULL, -- TODO might have to change for future apps if user can get things
     ALTER COLUMN last_name DROP NOT NULL,  -- TODO might have to change for future apps if user can get things
     ALTER COLUMN session_id DROP NOT NULL;
-ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_phone_key; -- if someone puts a fake phone it doesnt matter
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_phone_key; -- if someone puts a fake phone it doesn't matter
 
 -- 7 day streak saver
 ALTER TABLE public.user_streaks
