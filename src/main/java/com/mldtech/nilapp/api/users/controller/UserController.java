@@ -47,7 +47,7 @@ public class UserController {
      * @param userId ID of the user
      * @return CustomResponse containing UserProfileResponse
      */
-    @GetMapping("/{userId}/profile") // TODO add user streak to this ???
+    @GetMapping("/{userId}/profile") // TODO add user streak to this ??? or pass through the UI probably better in api
     public CustomResponse<UserProfileResponse> getUserProfile(@AuthenticationPrincipal Long userId) {
         return userService.getUserProfile(userId);
     }

@@ -41,7 +41,7 @@ public class BatchService {
     // ======================================================================
     // Increase this value (e.g., to 5, 7, 14) as your user base scales to millions
     // to give manual audit teams and fraud verification queues more time to clear.
-    private static final int WORKOUT_COOLING_DAYS = 0; // TODO will need to find a good date for these and use app constants
+    private static final int WORKOUT_COOLING_DAYS = 0; // TODO will need to find a good date for these and use app constants seems like this is not used in code
 
     public BatchService(ContributionRepository contributionRepository, PayoutService payoutService, UserGoalRepository userGoalRepository, DailyStatRepository dailyStatRepository, GoalInstanceRepository goalInstanceRepository, UserStreakRepository userStreakRepository) {
         this.contributionRepository = contributionRepository;
@@ -259,7 +259,7 @@ public class BatchService {
 
             for (UserStreak streakRecord : lockedProfiles) {
                 Long userId = streakRecord.getUser().getUserId();
-                // TODO update to user the method long countYesterdayTotalClaimsAttempts(
+                // TODO update to use the method (so timezone can be used so users streak are not broken) long countYesterdayTotalClaimsAttempts(
                 //            @Param("userId") Long userId,
                 //            @Param("timezone") String timezone,
                 //            @Param("yesterday") LocalDate yesterday
@@ -328,13 +328,7 @@ change contributions - done
 Todo	Notification that goal or achievement reached (ui maybe when user opens app or push notificatookmn)
 
 
-    Api to save total steps - once a day when user opens app - done - TODO ui
-	Api to save user streak - once a day when user opens app - done - todo ui
-	shield /streak saver
-  */
-/*
-
-/* TODO newest
+/* TODO newest - not sure what this is and if its needed
 -- ======================================================================
 -- STEP 1: INITIAL CLEANUP (Teardown previous test cycles cleanly)
 -- ======================================================================

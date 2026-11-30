@@ -663,7 +663,7 @@ public interface ContributionRepository extends JpaRepository<Contribution, Long
             @Param("endTs") LocalDateTime endTs
     );
 
-    // TODO add timezone logic
+    // TODO add timezone logic like countQualifyingDaysBetweenDates()
     @Query(value = """
         SELECT COUNT(contribution_id)
         FROM contributions

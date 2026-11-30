@@ -30,7 +30,7 @@ public class Contribution {
     private Long contributionId;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;  // TODO DTO
+    private Long userId;  // TODO DTO???
 
     @Column(name = "entity_id", nullable = true)
     private Long entityId;

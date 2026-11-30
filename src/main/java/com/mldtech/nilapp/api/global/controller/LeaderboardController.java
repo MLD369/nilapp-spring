@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-// TODO why is this under global???
+// TODO why is this under global floder???
 @RestController
 @RequestMapping("/api/v1/leaderboard")
 @RequiredArgsConstructor
@@ -64,7 +64,8 @@ public class LeaderboardController {
         return ResponseEntity.ok(new CustomResponse<>(data, HttpStatus.OK, "200"));
     }
 
-    // TODO add param to say how many users to get in the response this will need conditions in the service
+    // TODO add param to say how many users to get in the response this will need conditions in the service top 25/50/100/1000
+    // make an api that will get the user rank and then get the user around his rank as well
     // by city,state,gender,age group (separate by ranges?), entity,group, sports conference,region,
     //
     //     //TODO add device device(ios,android1) maybe should list per device and overall. maybe go deeper by watch type or brand or provider

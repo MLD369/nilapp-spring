@@ -218,7 +218,8 @@ public class LeaderboardService {
             case "gender"     -> userRepository.findUserIdsByGenderIgnoreCase(normalized);
 
             // 2. Dynamic Age Group Ranges (e.g., "13-17", "18-24", "25-34", "35-44", "45-54", "55+")
-            case "age", "agegroup", "age_group" -> resolveUserIdsByAgeRange(normalized); // TODO only 25plus works so fix or make ui use plus
+            case "age", "agegroup", "age_group" -> resolveUserIdsByAgeRange(normalized); // TODO only 25plus works so fix or make ui use "25plus"
+            // TODO fix the logic for  55+ and range 13-17 probably make new methods ^^^
 
             // 3. Memberships & Social
             case "entity"     -> userRepository.findActiveUserIdsByEntity(normalized);
@@ -227,7 +228,7 @@ public class LeaderboardService {
 
             // 4. Entity Affiliations (Sports Conference & Region)
             case "conference", "sports_conference" -> userRepository.findUserIdsByAffiliationTypeAndName("CONFERENCE", normalized);
-            // todo there is not region but use affilication types
+            // todo there is not region but use affilication types, can great a region under user or something
 //            case "region"                          -> userRepository.findUserIdsByAffiliationTypeAndName("REGION", normalized);
 
             default -> null; // Unknown filterType -> no filtering

@@ -106,7 +106,7 @@ public interface UserStreakRepository extends JpaRepository<UserStreak, Long> {
             @Param("targetCompletedDate") LocalDate targetCompletedDate
     );
 
-    // TODO they can hold more than one shield. probably can make more money from that
+    // TODO they can hold more than 3 shield. probably can make more money from that
     // market place to buy shields with cash or to exchange them for coins??? probably not
     @Modifying
     @Query(value = """
