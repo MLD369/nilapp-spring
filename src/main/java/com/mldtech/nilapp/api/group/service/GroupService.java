@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -75,7 +76,14 @@ public class GroupService {
 
             var allGroups = groupRepository.findAll();
 
-            // Map: groupId → latest UserGroup membership row
+            // Batch fetch active member counts for all groups in 1 query
+            List<Long> allGroupIds = allGroups.stream().map(Group::getGroupId).toList();
+            Map<Long, Long> groupMemberCountMap = allGroupIds.isEmpty()
+                    ? Map.of()
+                    : userGroupRepository.countActiveUsersByGroupIds(allGroupIds).stream()
+                      .collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+
+            // Map: groupId -> latest UserGroup membership row
             var membershipMap = user.getUserGroups().stream()
                     .collect(Collectors.toMap(
                             ug -> ug.getGroup().getGroupId(),
@@ -86,17 +94,15 @@ public class GroupService {
             var groups = allGroups.stream()
                     .map(g -> {
                         var membership = membershipMap.get(g.getGroupId());
-
                         boolean joined = membership != null && membership.getLeftAt() == null;
 
                         return GroupDTO.builder()
                                 .groupId(g.getGroupId())
                                 .name(g.getName())
-
+                                .memberCount(groupMemberCountMap.getOrDefault(g.getGroupId(), 0L))
                                 .joined(joined)
                                 .joinedAt(membership != null ? String.valueOf(membership.getJoinedAt()) : null)
                                 .leftAt(membership != null ? String.valueOf(membership.getLeftAt()) : null)
-
                                 .build();
                     })
                     .toList();
@@ -205,6 +211,8 @@ public class GroupService {
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new EntityNotFoundException("Group not found"));
 
+        long groupMemberCount = userGroupRepository.countActiveUsersByGroupId(groupId);
+
         // 1. SUBGROUPS (empty for now)
         List<SubGroupDTO> subGroups = List.of();
 
@@ -253,12 +261,15 @@ public class GroupService {
                 .map(gi -> {
                     GoalProgressDTO dto = helper.toGoalProgressDTO(gi);
 
-                    // ⭐ Correct: set groupId, not entityId
                     dto.setGroupId(groupId);
-
-                    // ⭐ Add joined flag
                     dto.setJoined(userJoinedGoalInstanceIds.contains(gi.getGoalInstanceId()));
                     dto.setGoalInstanceId(gi.getGoalInstanceId());
+
+                    long participants = (gi.getGoal() != null && gi.getGoal().getGoalId() == 0L)
+                            ? groupMemberCount
+                            : userGoalRepository.countActiveUsersByGoalInstanceId(gi.getGoalInstanceId());
+                    dto.setParticipantCount(participants);
+
                     return dto;
                 })
                 .toList();
@@ -271,6 +282,7 @@ public class GroupService {
         GroupDetailsDTO dto = GroupDetailsDTO.builder()
                 .groupId(group.getGroupId())
                 .groupName(group.getName())
+                .memberCount(groupMemberCount)
                 .subGroups(subGroups)
                 .affiliatedEntities(affiliatedEntities)
                 .activeGoals(activeGoals)

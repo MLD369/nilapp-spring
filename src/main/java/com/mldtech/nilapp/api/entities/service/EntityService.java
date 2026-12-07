@@ -148,11 +148,10 @@ public class EntityService {
                                 .abbreviation(e.getAbbreviation())
                                 .associatedSchool(e.getAssociatedSchool())
                                 .entityType(e.getEntityType() != null ? e.getEntityType().getType() : null)
-
+                                .memberCount(userEntityRepository.countActiveUsersByEntityId(e.getEntityId()))
                                 .joined(joined)
                                 .joinedAt(membership != null ? String.valueOf(membership.getJoinedAt()) : null)
                                 .leftAt(membership != null ? String.valueOf(membership.getLeftAt()) : null)
-
                                 .build();
                     })
                     .toList();
@@ -260,6 +259,9 @@ public class EntityService {
         Entities entity = entityRepository.findById(entityId)
                 .orElseThrow(() -> new EntityNotFoundException("Entity not found"));
 
+        // 1. ENTITY ACTIVE MEMBER COUNT
+        long entityMemberCount = userEntityRepository.countActiveUsersByEntityId(entityId);
+
         /*
          * ============================================================
          * ACTIVE GOALS FOR THIS ENTITY
@@ -283,12 +285,16 @@ public class EntityService {
                 .map(gi -> {
                     GoalProgressDTO dto = helper.toGoalProgressDTO(gi);
 
-                    // ⭐ Add entityId
                     dto.setEntityId(entityId);
-
-                    // ⭐ Add joined flag
                     dto.setJoined(userJoinedGoalInstanceIds.contains(gi.getGoalInstanceId()));
                     dto.setGoalInstanceId(gi.getGoalInstanceId());
+
+                    // For default fallback goal (goal_id = 0), all active entity members participate automatically
+                    long participants = (gi.getGoal() != null && gi.getGoal().getGoalId() == 0L)
+                            ? entityMemberCount
+                            : userGoalRepository.countActiveUsersByGoalInstanceId(gi.getGoalInstanceId());
+                    dto.setParticipantCount(participants);
+
                     return dto;
                 })
                 .toList();
@@ -303,6 +309,7 @@ public class EntityService {
                 .name(entity.getName())
                 .abbreviation(entity.getAbbreviation())
                 .associatedSchool(entity.getAssociatedSchool())
+                .memberCount(entityMemberCount)
                 .entityType(
                         EntityTypeDTO.builder()
                                 .entityTypesId(entity.getEntityType().getEntityTypesId())

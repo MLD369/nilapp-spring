@@ -18,6 +18,7 @@ public class EntityDetailsDTO {
     private EntityTypeDTO entityType;
     private List<EntityAffiliationDTO> affiliations;
     private List<GoalProgressDTO> activeGoals;
+    private long memberCount;
 
     // OPTIONAL: include raw entity if you want
     // private Entities entity;

@@ -31,5 +31,6 @@ public class GoalProgressDTO {
     private boolean joined;
     private boolean active;
     private String status;
+    private  long participantCount;
 }
 

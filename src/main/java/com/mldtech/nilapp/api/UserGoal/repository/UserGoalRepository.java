@@ -85,4 +85,26 @@ public interface UserGoalRepository extends JpaRepository<UserGoal, Long> {
 """)
     List<UserGoal> findOrphanedOrExpiredActiveUserGoals(@Param("today") LocalDate today);
 
+    @Query("""
+    SELECT ug.goalInstance.goalInstanceId, COUNT(DISTINCT ug.user.userId)
+    FROM UserGoal ug
+    WHERE ug.goalInstance.goalInstanceId IN :instanceIds
+    GROUP BY ug.goalInstance.goalInstanceId
+""")
+    List<Object[]> countUsersByGoalInstanceIds(@Param("instanceIds") List<Long> instanceIds);
+
+    @Query("SELECT COUNT(DISTINCT ug.user.userId) FROM UserGoal ug WHERE ug.goalInstance.goalInstanceId = :goalInstanceId AND ug.leftAt IS NULL")
+    long countActiveUsersByGoalInstanceId(@Param("goalInstanceId") Long goalInstanceId);
+
+
+    @Query("""
+        SELECT ug.goalInstance.goalInstanceId, COUNT(DISTINCT ug.user.userId)
+        FROM UserGoal ug
+        WHERE ug.goalInstance.goalInstanceId IN :instanceIds
+          AND ug.leftAt IS NULL
+        GROUP BY ug.goalInstance.goalInstanceId
+    """)
+    List<Object[]> countActiveUsersByGoalInstanceIds(@Param("instanceIds") List<Long> instanceIds);
+
+
 }

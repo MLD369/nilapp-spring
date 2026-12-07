@@ -14,6 +14,8 @@ public class GroupDetailsDTO {
 
     private List<SubGroupDTO> subGroups;          // empty for now
     private List<EntityDetailsDTO> affiliatedEntities;   // from group_entities
-    private List<GoalProgressDTO> activeGoals;    // from goal_instance
+    private List<GoalProgressDTO> activeGoals;
+    private long memberCount;
+    private int affiliatedEntityCount;// from goal_instance
 }
 

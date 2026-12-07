@@ -26,6 +26,7 @@ public interface GoalInstanceRepository extends JpaRepository<GoalInstance, Long
 """)
     boolean isGoalInstanceOpen(@Param("goalInstanceId") Long goalInstanceId, @Param("today") LocalDate today);
 
-
+    @Query("SELECT COUNT(DISTINCT ue.user.userId) FROM UserEntity ue WHERE ue.entity.entityId = :entityId")
+    long countUsersByEntityId(@Param("entityId") Long entityId);
 }
 

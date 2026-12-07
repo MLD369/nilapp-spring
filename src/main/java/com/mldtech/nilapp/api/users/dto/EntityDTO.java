@@ -19,4 +19,6 @@ public class EntityDTO {
     private String leftAt;
     private List<EntityAffiliationDTO> affiliations;
     private List<GoalProgressDTO> activeGoals;
+    private long memberCount;
+
 }

@@ -11,5 +11,6 @@ public class GroupDTO {
     private boolean joined;
     private String joinedAt;
     private String leftAt;
+    private long memberCount;
 }
 
