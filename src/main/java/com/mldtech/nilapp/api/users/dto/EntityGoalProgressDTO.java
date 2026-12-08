@@ -10,4 +10,5 @@ public class EntityGoalProgressDTO {
     private Long entityId;
     private String entityName;
     private List<GoalProgressDTO> goals;
+    private long memberCount;
 }

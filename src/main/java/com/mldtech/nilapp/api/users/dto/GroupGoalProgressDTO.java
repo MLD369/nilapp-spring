@@ -10,5 +10,6 @@ public class GroupGoalProgressDTO {
     private Long groupId;
     private String groupName;
     private List<GoalProgressDTO> goals;
+    private long memberCount;
 }
 

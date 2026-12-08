@@ -1609,6 +1609,7 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                                 .entityId(entity.getEntityId())
                                 .entityName(entity.getName())
                                 .goals(entityDetails.getActiveGoals())
+                                .memberCount(entityDetails.getMemberCount())
                                 .build()
                 );
             }
@@ -1640,6 +1641,7 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                                 .groupId(group.getGroupId())
                                 .groupName(group.getName())
                                 .goals(groupDetails.getActiveGoals())
+                                .memberCount(groupDetails.getMemberCount())
                                 .build()
                 );
             }
