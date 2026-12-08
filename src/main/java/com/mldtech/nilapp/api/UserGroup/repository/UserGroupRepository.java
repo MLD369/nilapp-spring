@@ -29,5 +29,6 @@ public interface UserGroupRepository extends JpaRepository<UserGroup, Long> {
     """)
     List<Object[]> countActiveUsersByGroupIds(@Param("groupIds") List<Long> groupIds);
 
+    boolean existsByUser_UserIdAndGroup_GroupIdAndLeftAtIsNull(Long userId, Long groupId);
 }
 

@@ -145,6 +145,7 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
 
             .groups(
                     user.getUserGroups().stream()
+                            .filter(ug -> ug.getLeftAt() == null)
                             .map(ug -> GroupDTO.builder()
                                     .groupId(ug.getGroup().getGroupId())
                                     .name(ug.getGroup().getName())
@@ -167,17 +168,41 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
 
             .goals(
                     user.getUserGoals().stream()
-                            .map(g -> GoalDTO.builder()
-                                    .goalId(g.getUserGoalId())
-//                                    .goalName(g.getGoal().getGoal())
-                                    .isActive(g.getIsActive())
-                                    .build()
-                            )
+                            .filter(g -> g.getLeftAt() == null)
+                            .map(g -> {
+                                var instance = g.getGoalInstance();
+
+                                Long actualGoalId = (instance != null && instance.getGoal() != null)
+                                        ? instance.getGoal().getGoalId()
+                                        : null;
+
+                                String goalName = (instance != null && instance.getGoal() != null)
+                                        ? instance.getGoal().getGoal()
+                                        : null;
+
+                                String entityName = (instance != null && instance.getEntity() != null)
+                                        ? instance.getEntity().getName()
+                                        : null;
+
+                                String groupName = (instance != null && instance.getGroup() != null)
+                                        ? instance.getGroup().getName()
+                                        : null;
+
+                                return GoalDTO.builder()
+                                        .goalId(actualGoalId)
+                                        .userGoalId(g.getUserGoalId())
+                                        .goalName(goalName)
+                                        .entityName(entityName)
+                                        .groupName(groupName)
+                                        .isActive(g.getIsActive())
+                                        .build();
+                            })
                             .toList()
             )
 
             .entities(
                     user.getUserEntities().stream()
+                            .filter(ue -> ue.getLeftAt() == null)
                             .map(ue -> EntityDTO.builder()
                                     .entityId(ue.getEntity().getEntityId())
                                     .name(ue.getEntity().getName())
@@ -202,16 +227,11 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
 
             .build();
 
-
     return new CustomResponse<>(
             profile,
             HttpStatus.OK,
             "200"
     );
-
-
-
-
 }
 
 //    public UserProfileResponse getUserAchievements(Long userId) {
@@ -511,11 +531,35 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         var goals = user.getUserGoals().stream()
-                .map(g -> GoalDTO.builder()
-                        .goalId(g.getUserGoalId())
-//                        .goalName(g.getGoal().getGoal())
-                        .isActive(g.getIsActive())
-                        .build())
+                .filter(g -> g.getLeftAt() == null)
+                .map(g -> {
+                    var instance = g.getGoalInstance();
+
+                    Long actualGoalId = (instance != null && instance.getGoal() != null)
+                            ? instance.getGoal().getGoalId()
+                            : null;
+
+                    String goalName = (instance != null && instance.getGoal() != null)
+                            ? instance.getGoal().getGoal()
+                            : null;
+
+                    String entityName = (instance != null && instance.getEntity() != null)
+                            ? instance.getEntity().getName()
+                            : null;
+
+                    String groupName = (instance != null && instance.getGroup() != null)
+                            ? instance.getGroup().getName()
+                            : null;
+
+                    return GoalDTO.builder()
+                            .goalId(actualGoalId)
+                            .userGoalId(g.getUserGoalId())
+                            .goalName(goalName)
+                            .entityName(entityName)
+                            .groupName(groupName)
+                            .isActive(g.getIsActive())
+                            .build();
+                })
                 .toList();
 
         return UserProfileResponse.builder()
@@ -636,9 +680,12 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                         String formattedCompletedDate = (g.getCompletedAt() != null)
                                 ? g.getCompletedAt().format(DATE_FORMATTER)
                                 : null;
-
+                        Long actualGoalId = (instance != null && instance.getGoal() != null)
+                                ? instance.getGoal().getGoalId()
+                                : null;
                         return GoalDTO.builder()
-                                .goalId(g.getUserGoalId())
+                                .goalId(actualGoalId)
+                                .userGoalId(g.getUserGoalId())
                                 .goalName(goalName)
                                 .entityName(entityName)
                                 .groupName(groupName)
@@ -690,14 +737,16 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
             LocalDateTime end = endLocalDate.atTime(23, 59, 59, 999999999);
 
             // 2. Filter goals by date range and incompleted status
-            // Note: Using your user object's lazy collection stream just like your original code,
-            // but now filtering it cleanly by the calculated date parameters.
             var incompletedGoals = user.getUserGoals().stream()
                     .filter(g -> Boolean.FALSE.equals(g.getIsComplete()))
-                    // Assuming joinedAt or a similar date field determines if it falls in the range
                     .filter(g -> g.getJoinedAt() != null && !g.getJoinedAt().isBefore(start) && !g.getJoinedAt().isAfter(end))
                     .map(g -> {
                         var instanceOpt = Optional.ofNullable(g.getGoalInstance());
+
+                        Long actualGoalId = instanceOpt
+                                .map(gi -> gi.getGoal())
+                                .map(goal -> goal.getGoalId())
+                                .orElse(null);
 
                         String goalName = instanceOpt
                                 .map(gi -> gi.getGoal())
@@ -715,7 +764,8 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                                 .orElse(null);
 
                         return GoalDTO.builder()
-                                .goalId(g.getUserGoalId())
+                                .goalId(actualGoalId)
+                                .userGoalId(g.getUserGoalId())
                                 .goalName(goalName)
                                 .entityName(entityName)
                                 .groupName(groupName)
@@ -761,7 +811,6 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
             );
         }
     }
-
 
 //    public UserProfileResponse getUserIncompletedGoals(Long userId, String startDate, String endDate) {
 //
@@ -1229,33 +1278,19 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
             // 1. Fetch total monetized claimed steps and coins for the month from your contributions ledger
             var contributionTotalDTO = contributionRepository.getUserMonthlyTotals(userId, start, end);
 
-            // TODO probabaly not needed
             // 2. Fetch raw sensor device steps from your daily stats history records over the same time window
-            // (Assumes a simple SUM custom query exists or is added to your DailyStatRepository)
             long totalDeviceSteps = dailyStatRepository.sumDeviceStepsByUserIdAndDateRange(userId, start.toLocalDate(), end.toLocalDate());
 
             // Active goals for the month
             var activeGoals = userGoalRepository.findByUserUserIdAndIsActiveTrue(userId)
                     .stream()
-                    .map(g -> GoalDTO.builder()
-                            .goalId(g.getUserGoalId())
-                            .goalName(g.getGoalInstance().getGoal().getGoal())
-                            .entityName(g.getGoalInstance().getEntity() != null ? g.getGoalInstance().getEntity().getName() : null)
-                            .groupName(g.getGoalInstance().getGroup() != null ? g.getGoalInstance().getGroup().getName() : null)
-                            .isActive(true)
-                            .build())
+                    .map(g -> mapToGoalDTO(g, true))
                     .toList();
 
             // Completed goals for the month
             var completedGoals = userGoalRepository.findByUserUserIdAndIsCompleteTrueAndCompletedAtBetween(userId, start, end)
                     .stream()
-                    .map(g -> GoalDTO.builder()
-                            .goalId(g.getUserGoalId())
-                            .goalName(g.getGoalInstance().getGoal().getGoal())
-                            .entityName(g.getGoalInstance().getEntity() != null ? g.getGoalInstance().getEntity().getName() : null)
-                            .groupName(g.getGoalInstance().getGroup() != null ? g.getGoalInstance().getGroup().getName() : null)
-                            .isActive(false)
-                            .build())
+                    .map(g -> mapToGoalDTO(g, false))
                     .toList();
 
             // Achievements (with times earned)
@@ -1272,13 +1307,11 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                             .build())
                     .toList();
 
-
-            // Assemble the final split-aligned response card mapping values cleanly
             var response = UserStatsResponse.builder()
                     .userId(userId)
                     .username(user.getUsername())
                     .totalDeviceSteps(totalDeviceSteps)
-                    .totalClaimedSteps(contributionTotalDTO.getTotalClaimedSteps()) // From your working contributions total tracker
+                    .totalClaimedSteps(contributionTotalDTO.getTotalClaimedSteps())
                     .totalCoins(contributionTotalDTO.getTotalNilCoins())
                     .activeGoals(activeGoals)
                     .completedGoals(completedGoals)
@@ -1300,6 +1333,35 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                     "500"
             );
         }
+    }
+
+    private GoalDTO mapToGoalDTO(UserGoal g, boolean isActive) {
+        var instance = g.getGoalInstance();
+
+        Long actualGoalId = (instance != null && instance.getGoal() != null)
+                ? instance.getGoal().getGoalId()
+                : null;
+
+        String goalName = (instance != null && instance.getGoal() != null)
+                ? instance.getGoal().getGoal()
+                : null;
+
+        String entityName = (instance != null && instance.getEntity() != null)
+                ? instance.getEntity().getName()
+                : null;
+
+        String groupName = (instance != null && instance.getGroup() != null)
+                ? instance.getGroup().getName()
+                : null;
+
+        return GoalDTO.builder()
+                .goalId(actualGoalId)
+                .userGoalId(g.getUserGoalId())
+                .goalName(goalName)
+                .entityName(entityName)
+                .groupName(groupName)
+                .isActive(isActive)
+                .build();
     }
 
     /**
@@ -1432,7 +1494,9 @@ public CustomResponse<UserProfileResponse> getUserProfile(Long userId) {
                     user.getUserGoals().stream()
                             .filter(ug -> ug.getLeftAt() == null
                                     && ug.getGoalInstance() != null
-                                    && ug.getGoalInstance().getGoal() != null)
+                                    && ug.getGoalInstance().getGoal() != null
+                                    && ug.getGoalInstance().getEntity() == null
+                                    && ug.getGoalInstance().getGroup() == null)
                             .collect(Collectors.groupingBy(ug ->
                                     ug.getGoalInstance().getGoal().getGoalId() + "_" + ug.getGoalInstance().getGoalInstanceId()
                             ));

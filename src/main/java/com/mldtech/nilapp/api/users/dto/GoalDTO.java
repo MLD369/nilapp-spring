@@ -7,6 +7,7 @@ import lombok.Data;
 @Builder
 public class GoalDTO {
     private Long goalId;
+    private Long userGoalId;
     private String goalName;
     private Boolean isActive;
     private String groupName;

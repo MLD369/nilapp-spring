@@ -34,6 +34,7 @@ public interface UserEntityRepository extends JpaRepository<UserEntity, Long> {
     """)
     List<Object[]> countActiveUsersByEntityIds(@Param("entityIds") List<Long> entityIds);
 
+    boolean existsByUser_UserIdAndEntity_EntityIdAndLeftAtIsNull(Long userId, Long entityId);
 
 }
 

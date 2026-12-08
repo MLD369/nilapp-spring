@@ -3,8 +3,10 @@ package com.mldtech.nilapp.api.UserGoal.service;
 
 //import com.mldtech.nilapp.api.goals.repository.GoalRepository;
 import com.mldtech.nilapp.api.GoalInstances.repository.GoalInstanceRepository;
+import com.mldtech.nilapp.api.UserEntity.repository.UserEntityRepository;
 import com.mldtech.nilapp.api.UserGoal.model.UserGoal;
 import com.mldtech.nilapp.api.UserGoal.repository.UserGoalRepository;
+import com.mldtech.nilapp.api.UserGroup.repository.UserGroupRepository;
 import com.mldtech.nilapp.api.users.dto.UserGoalDTO;
 import com.mldtech.nilapp.api.users.repository.UserRepository;
 import com.mldtech.nilapp.helper.CustomResponse;
@@ -24,6 +26,8 @@ public class UserGoalService {
     private final UserGoalRepository userGoalRepository;
     private final UserRepository userRepository;
     private final GoalInstanceRepository goalInstanceRepository;
+    private final UserEntityRepository userEntityRepository;
+    private final UserGroupRepository userGroupRepository;
 
 //    private final GoalRepository goalRepo;
 
@@ -33,13 +37,15 @@ public class UserGoalService {
 
     /**
      * API for user to join or manually restart a challenge instance.
-     * Checks for a currently active row; if none exists, it provisions a zero-based timeline record.
+     * Verifies active Entity/Group membership if the goal belongs to an organization,
+     * and prevents duplicate active joins.
      */
     @Transactional
     public CustomResponse<?> joinGoal(Long userId, Long goalInstanceId) {
 
-        // Precise Fix: Prevent duplicate joins ONLY if their previous run is still active
-        boolean alreadyActive = userGoalRepository.existsByUser_UserIdAndGoalInstance_GoalInstanceIdAndIsActiveTrue(userId, goalInstanceId);
+        // 1. Prevent duplicate joins ONLY if their previous run is still active
+        boolean alreadyActive = userGoalRepository
+                .existsByUser_UserIdAndGoalInstance_GoalInstanceIdAndIsActiveTrue(userId, goalInstanceId);
 
         if (alreadyActive) {
             return new CustomResponse<>(
@@ -49,20 +55,51 @@ public class UserGoalService {
             );
         }
 
-        UserGoal userGoal = new UserGoal();
-        userGoal.setUser(userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found")));
-        userGoal.setGoalInstance(goalInstanceRepository.findById(goalInstanceId)
-                .orElseThrow(() -> new RuntimeException("Goal instance not found")));
+        // 2. Load User and GoalInstance
+        var user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Baseline initialization
+        var goalInstance = goalInstanceRepository.findById(goalInstanceId)
+                .orElseThrow(() -> new RuntimeException("Goal instance not found"));
+
+        // 3. Guardrail: If this goal belongs to an Entity, user must be an active member of that Entity
+        if (goalInstance.getEntity() != null) {
+            Long entityId = goalInstance.getEntity().getEntityId();
+            boolean isEntityMember = userEntityRepository
+                    .existsByUser_UserIdAndEntity_EntityIdAndLeftAtIsNull(userId, entityId);
+            if (!isEntityMember) {
+                return new CustomResponse<>(
+                        "You must join this entity before participating in its goals.",
+                        HttpStatus.FORBIDDEN,
+                        "403"
+                );
+            }
+        }
+
+        // 4. Guardrail: If this goal belongs to a Group, user must be an active member of that Group
+        if (goalInstance.getGroup() != null) {
+            Long groupId = goalInstance.getGroup().getGroupId();
+            boolean isGroupMember = userGroupRepository
+                    .existsByUser_UserIdAndGroup_GroupIdAndLeftAtIsNull(userId, groupId);
+            if (!isGroupMember) {
+                return new CustomResponse<>(
+                        "You must join this group before participating in its goals.",
+                        HttpStatus.FORBIDDEN,
+                        "403"
+                );
+            }
+        }
+
+        // 5. Provision the UserGoal participation row
+        UserGoal userGoal = new UserGoal();
+        userGoal.setUser(user);
+        userGoal.setGoalInstance(goalInstance);
+
         userGoal.setJoinedAt(LocalDateTime.now());
         userGoal.setLeftAt(null);
         userGoal.setIsActive(true);
         userGoal.setIsComplete(false);
         userGoal.setAllocationPct(BigDecimal.ZERO);
-
-        // Match the columns added from our progress updates conversation
         userGoal.setCurrentStepsProgress(0);
         userGoal.setCurrentCoinsProgress(0);
 

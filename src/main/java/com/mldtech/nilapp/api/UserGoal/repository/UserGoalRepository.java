@@ -106,5 +106,14 @@ public interface UserGoalRepository extends JpaRepository<UserGoal, Long> {
     """)
     List<Object[]> countActiveUsersByGoalInstanceIds(@Param("instanceIds") List<Long> instanceIds);
 
+    @Query("""
+    SELECT ug FROM UserGoal ug
+    WHERE ug.user.userId = :userId
+      AND ug.isActive = true
+      AND ug.goalInstance.entity IS NULL
+      AND ug.goalInstance.group IS NULL
+""")
+    List<UserGoal> findActivePersonalGoalsByUserId(@Param("userId") Long userId);
+
 
 }
