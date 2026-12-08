@@ -13,7 +13,7 @@ SELECT
 FROM user_goals AS ug
          JOIN goal_instances AS gi
               ON gi.goal_instance_id = ug.goal_instance_id
-         JOIN   AS g
+         JOIN  goals AS g
               ON gi.goal_id = g.goal_id
 where ug.user_id = 1;
 
