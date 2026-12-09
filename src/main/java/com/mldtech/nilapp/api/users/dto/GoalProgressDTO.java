@@ -32,5 +32,7 @@ public class GoalProgressDTO {
     private boolean active;
     private String status;
     private  long participantCount;
+    private String targetType; // "STEPS" or "COINS"
+
 }
 

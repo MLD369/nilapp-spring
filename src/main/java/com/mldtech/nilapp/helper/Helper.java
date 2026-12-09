@@ -90,6 +90,16 @@ public class Helper {
             status = "INACTIVE";
         }
 
+        String resolvedTargetType;
+        if (gi.getTargetType() != null && !gi.getTargetType().isBlank()) {
+            resolvedTargetType = gi.getTargetType().toUpperCase();
+        } else if (gi.getCoinsNeeded() != null && gi.getCoinsNeeded() > 0
+                && (gi.getStepsNeeded() == null || gi.getStepsNeeded() == 0)) {
+            resolvedTargetType = "COINS";
+        } else {
+            resolvedTargetType = "STEPS";
+        }
+
         return GoalProgressDTO.builder()
                 .goalId(goal.getGoalId())
                 .goalName(goal.getGoal())
@@ -107,6 +117,7 @@ public class Helper {
                 .isComplete(isComplete)
                 .status(status)
                 .joined(true)
+                .targetType(resolvedTargetType)
                 .build();
     }
 

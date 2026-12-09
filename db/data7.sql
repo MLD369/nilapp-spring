@@ -828,3 +828,8 @@ ALTER TABLE public.user_streaks
     ADD COLUMN redemption_days_completed INT NOT NULL DEFAULT 0,
     ADD COLUMN is_in_redemption_mode BOOLEAN NOT NULL DEFAULT FALSE;
 
+--  add target_type to goal instances steps and coins
+ALTER TABLE public.goal_instances
+    ADD COLUMN target_type VARCHAR(20) DEFAULT 'STEPS';
+
+

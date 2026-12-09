@@ -78,6 +78,9 @@ public class GoalInstance {
     @Column(name = "pacing_status_id")
     private int status;
 
+    @Column(name = "target_type", nullable = false)
+    private String targetType = "STEPS"; // "STEPS" or "NIL COINS"
+
     /**
      * Entity lifecycle hook executed right before a standard row merge update command drops into PostgreSQL.
      * Ensures our app-layer modifications keep timestamps accurate without manual configuration parameters.
