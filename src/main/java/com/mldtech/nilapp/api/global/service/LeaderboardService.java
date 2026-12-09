@@ -59,7 +59,7 @@ public class LeaderboardService {
                 .map(r -> StepLeaderDTO.builder()
                         .userId(((Number) r[0]).longValue())
                         .username((String) r[1])
-                        .totalSteps(((Number) r[2]).longValue())
+                        .totalClaimedSteps(((Number) r[2]).longValue())
                         .build())
                 .toList();
         AtomicInteger rank = new AtomicInteger(1);

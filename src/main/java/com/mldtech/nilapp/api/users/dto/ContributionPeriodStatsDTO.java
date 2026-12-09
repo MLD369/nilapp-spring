@@ -11,7 +11,7 @@ public class ContributionPeriodStatsDTO {
     private Long entityId;
     private Long groupId;
 
-    private int totalSteps;
+    private int totalClaimedSteps;
     private int totalCoins;
 
     private double avgSteps;

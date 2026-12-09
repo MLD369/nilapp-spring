@@ -298,7 +298,7 @@ public class ContributionService {
                         .periodLabel(isMonth ? (String) r[0] : (String) r[1]) // month_label or year_label
                         .entityId(entityId)
                         .groupId(groupId)
-                        .totalSteps(((BigDecimal) r[3]).intValue())
+                        .totalClaimedSteps(((BigDecimal) r[3]).intValue())
                         .totalCoins(((BigDecimal) r[4]).intValue())
                         .avgSteps(((BigDecimal) r[3]).doubleValue())
                         .avgCoins(((BigDecimal) r[4]).doubleValue())

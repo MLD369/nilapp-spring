@@ -10,7 +10,7 @@ import lombok.Data;
 public class StepLeaderDTO {
     private Long userId;
     private String username;
-    private Long totalSteps;
+    private Long totalClaimedSteps;
     private Integer rank;
 }
 
