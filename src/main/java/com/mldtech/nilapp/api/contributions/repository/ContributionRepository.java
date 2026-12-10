@@ -68,7 +68,7 @@ public interface ContributionRepository extends JpaRepository<Contribution, Long
                     " FROM user_entity_stats_view " +
                     " WHERE user_id = :userId " +
                     "  AND (:entityId IS NULL OR entity_id = :entityId) " +
-                    "  AND contribution_status_id = :statusId " +
+                    "  AND (CAST(:statusId AS BIGINT) IS NULL OR contribution_status_id = CAST(:statusId AS BIGINT))\n " +
                     "  AND created_at BETWEEN :startDate AND :endDate " +
                     " ORDER BY month_label, year_label",
             nativeQuery = true)
@@ -97,7 +97,7 @@ public interface ContributionRepository extends JpaRepository<Contribution, Long
                     " FROM user_group_stats_view " +
                     " WHERE user_id = :userId " +
                     "  AND (:groupId IS NULL OR group_id = :groupId) " +
-                    "  AND contribution_status_id = :statusId " +
+                    "  AND (CAST(:statusId AS BIGINT) IS NULL OR contribution_status_id = CAST(:statusId AS BIGINT))\n " +
                     "  AND created_at BETWEEN :startDate AND :endDate " +
                     " ORDER BY month_label, year_label",
             nativeQuery = true)

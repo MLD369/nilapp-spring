@@ -215,7 +215,7 @@ public class UserController {
             @RequestParam(required = false) Long entityId,
             @RequestParam(required = false) Long groupId,
             @RequestParam String period,
-            @RequestParam String status,
+            @RequestParam(defaultValue = "ALL") String status,
             @RequestParam String startDate,
             @RequestParam String endDate
     ) {
