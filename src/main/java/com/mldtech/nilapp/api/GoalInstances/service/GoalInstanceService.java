@@ -61,6 +61,7 @@ public class GoalInstanceService {
                 .stepsNeeded(null)
                 .coinsNeeded(null)
                 .dollarAmount(BigDecimal.ZERO)
+                .targetType("COINS")
                 .status(1) // Match your active pacing_status_id
                 .build();
     }
