@@ -2,6 +2,7 @@ package com.mldtech.nilapp.api.GoalInstances.model;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mldtech.nilapp.api.entities.model.Entities;
 import com.mldtech.nilapp.api.goals.model.Goal;
 import com.mldtech.nilapp.api.group.model.Group;
@@ -27,16 +28,19 @@ public class GoalInstance {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "goal_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Goal goal;
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "entity_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Entities entity;
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Group group;
 
     @Column(name = "start_date")
