@@ -38,4 +38,12 @@ public interface AffiliationRepository extends JpaRepository<Affiliation, Long> 
 //    GROUP BY e.affiliation.affiliationId
 //""")
 //    List<Object[]> countEntitiesAndUsersByAffiliationIds(@Param("affiliationIds") List<Long> affiliationIds);
+
+    /**
+     * Fetches all affiliations belonging to a specific affiliation type, ordered alphabetically.
+     *
+     * @param affiliationTypeId The ID of the target AffiliationType
+     * @return List of matching Affiliation entities
+     */
+    List<Affiliation> findByAffiliationType_AffiliationTypeIdOrderByNameAsc(Long affiliationTypeId);
 }

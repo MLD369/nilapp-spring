@@ -1,6 +1,7 @@
 package com.mldtech.nilapp.api.affiliations.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mldtech.nilapp.api.affiliationType.model.AffiliationType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,7 +17,6 @@ import java.time.LocalDateTime;
 @ToString(exclude = {"affiliationType"})
 public class Affiliation {
 
-    @JsonIgnore
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "affiliation_id")
@@ -27,6 +27,7 @@ public class Affiliation {
 
     @ManyToOne
     @JoinColumn(name = "affiliation_type_id", nullable = false)
+    @JsonIgnoreProperties({"affiliation", "affiliations"})
     private AffiliationType affiliationType;
 
     private String description;
