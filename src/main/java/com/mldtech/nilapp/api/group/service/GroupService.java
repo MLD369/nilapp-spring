@@ -54,12 +54,34 @@ public class GroupService {
                 .orElseThrow(() -> new RuntimeException("Group not found"));
     }
 
+    /**
+     * Creates a new Group from a CreateGroupRequest DTO and provisions its
+     * permanent unlimited coin pot (goal_id = 0) in a single transaction.
+     *
+     * @param req Request DTO containing the new group's name
+     * @return GroupDTO representing the newly created group
+     */
     @Transactional
-    public Group createGroup(Group group) {
+    public GroupDTO createGroup(CreateGroupRequest req) {
+        if (req.name() == null || req.name().isBlank()) {
+            throw new IllegalArgumentException("Group name is required.");
+        }
+
+        Group group = Group.builder()
+                .name(req.name().trim())
+                .build();
+
         Group savedGroup = groupRepository.save(group);
         goalInstanceService.createDefaultInstanceForGroup(savedGroup);
-        return savedGroup;
+
+        return GroupDTO.builder()
+                .groupId(savedGroup.getGroupId())
+                .name(savedGroup.getName())
+                .memberCount(0L)
+                .joined(false)
+                .build();
     }
+
 
     public Group updateGroup(Long groupId, Group updated) {
         Group existing = getGroup(groupId);

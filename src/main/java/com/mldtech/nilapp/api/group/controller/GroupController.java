@@ -2,9 +2,7 @@ package com.mldtech.nilapp.api.group.controller;
 
 import com.mldtech.nilapp.api.group.model.Group;
 import com.mldtech.nilapp.api.group.service.GroupService;
-import com.mldtech.nilapp.api.users.dto.BulkAddEntitiesToGroupRequest;
-import com.mldtech.nilapp.api.users.dto.BulkAddGroupsToEntityRequest;
-import com.mldtech.nilapp.api.users.dto.GroupDetailsDTO;
+import com.mldtech.nilapp.api.users.dto.*;
 import com.mldtech.nilapp.helper.CustomResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -47,10 +45,17 @@ public class GroupController {
     make goal
     make goal instance
       */
+    /**
+     * Creates a new Group and initializes its permanent default coin pot.
+     *
+     * @param request Payload containing the group name
+     * @return GroupDTO with the newly generated groupId
+     */
     @PostMapping
-    public Group createGroup(@RequestBody Group group) {
-        return service.createGroup(group);
+    public GroupDTO createGroup(@RequestBody CreateGroupRequest request) {
+        return service.createGroup(request);
     }
+
 
     @PutMapping("/{groupId}")
     public Group updateGroup(@PathVariable Long groupId, @RequestBody Group updated) {
