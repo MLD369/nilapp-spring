@@ -2,6 +2,8 @@ package com.mldtech.nilapp.api.entities.service;
 
 import com.mldtech.nilapp.api.EntityAffiliation.model.EntityAffiliation;
 import com.mldtech.nilapp.api.EntityAffiliation.repository.EntityAffiliationRepository;
+import com.mldtech.nilapp.api.EntityType.model.EntityType;
+import com.mldtech.nilapp.api.EntityType.repository.EntityTypeRepository;
 import com.mldtech.nilapp.api.GoalInstances.service.GoalInstanceService;
 import com.mldtech.nilapp.api.GroupEntity.model.GroupEntity;
 import com.mldtech.nilapp.api.GroupEntity.repository.GroupEntityRepository;
@@ -38,6 +40,7 @@ public class EntityService {
     private final AffiliationRepository affiliationRepository;
     private final EntityRepository entityRepository;
     private final EntityAffiliationRepository entityAffiliationRepository;
+    private final EntityTypeRepository entityTypeRepository;
     private final GoalInstanceRepository goalInstanceRepository;
     private final GroupEntityRepository groupEntityRepository;
     private final UserEntityRepository userEntityRepository;
@@ -107,12 +110,40 @@ public class EntityService {
                 .orElseThrow(() -> new RuntimeException("Entities not found"));
     }
 
+    /**
+     * Creates a new Entity from a validated CreateEntityRequest DTO and provisions
+     * its permanent unlimited coin pot (goal_id = 0) in a single transaction.
+     *
+     * @param req Request DTO containing the new entity's details
+     * @return The newly persisted Entities record
+     */
     @Transactional
-    public Entities createEntities(Entities entities) {
-        Entities savedEntity = entityRepository.save(entities);
+    public Entities createEntities(CreateEntityRequest req) {
+
+        if (req.entityTypesId() == null) {
+            throw new IllegalArgumentException("entityTypesId is required.");
+        }
+
+        EntityType entityType = entityTypeRepository.findById(req.entityTypesId())
+                .orElseThrow(() -> new EntityNotFoundException("EntityType not found: " + req.entityTypesId()));
+
+        Entities entity = Entities.builder()
+                .name(req.name())
+                .abbreviation(req.abbreviation())
+                .associatedSchool(req.associatedSchool())
+                .entityType(entityType)
+                .isActive(req.isActive() != null ? req.isActive() : true)
+                .primaryColor(req.primaryColor())
+                .secondaryColor(req.secondaryColor())
+//                .sportingAffiliations(Long.valueOf(req.sportingAffiliations()))
+                .taxId(req.taxId())
+                .build();
+
+        Entities savedEntity = entityRepository.save(entity);
         goalInstanceService.createDefaultInstanceForEntity(savedEntity);
         return savedEntity;
     }
+
 
     public Entities updateEntities(Long EntitiesId, Entities updated) {
         Entities existing = getEntities(EntitiesId);

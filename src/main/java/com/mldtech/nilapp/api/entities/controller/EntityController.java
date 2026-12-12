@@ -3,10 +3,7 @@ package com.mldtech.nilapp.api.entities.controller;
 import com.mldtech.nilapp.api.entities.model.Entities;
 import com.mldtech.nilapp.api.entities.service.EntityService;
 import com.mldtech.nilapp.api.group.service.GroupService;
-import com.mldtech.nilapp.api.users.dto.BulkAddAffiliationsRequest;
-import com.mldtech.nilapp.api.users.dto.EntityDTO;
-import com.mldtech.nilapp.api.users.dto.EntityDetailsDTO;
-import com.mldtech.nilapp.api.users.dto.GroupDTO;
+import com.mldtech.nilapp.api.users.dto.*;
 import com.mldtech.nilapp.helper.CustomResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -55,9 +52,24 @@ public class EntityController {
 ✔ GroupEntity → created AFTER Entity AND Group
      */
     @PostMapping
-    public Entities createEntity(@RequestBody Entities entity) {
-        return entityService.createEntities(entity);
+    public Entities createEntity(@RequestBody CreateEntityRequest request) {
+        return entityService.createEntities(request);
     }
+    /*
+    Sample request
+    {
+  "name": "Test creating default goals entity",
+  "abbreviation": "TCDG",
+  "associatedSchool": "Test University",
+  "entityTypesId": 1,
+  "isActive": true,
+  "primaryColor": "Blue",
+  "secondaryColor": "Gray",
+  "sportingAffiliations": null,
+  "taxId": "taxid"
+}
+
+     */
 
     @PutMapping("/{entityId}")
     public Entities updateEntity(@PathVariable Long entityId, @RequestBody Entities updated) {
