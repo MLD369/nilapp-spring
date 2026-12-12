@@ -1,9 +1,11 @@
 package com.mldtech.nilapp.api.group.service;
 
 import com.mldtech.nilapp.api.GoalInstances.service.GoalInstanceService;
+import com.mldtech.nilapp.api.GroupEntity.model.GroupEntity;
 import com.mldtech.nilapp.api.entities.model.Entities;
 import com.mldtech.nilapp.api.GoalInstances.repository.GoalInstanceRepository;
 import com.mldtech.nilapp.api.GroupEntity.repository.GroupEntityRepository;
+import com.mldtech.nilapp.api.entities.repository.EntityRepository;
 import com.mldtech.nilapp.api.group.model.Group;
 import com.mldtech.nilapp.api.group.repository.GroupRepository;
 import com.mldtech.nilapp.api.UserGoal.repository.UserGoalRepository;
@@ -14,10 +16,11 @@ import com.mldtech.nilapp.api.users.repository.UserRepository;
 import com.mldtech.nilapp.helper.CustomResponse;
 import com.mldtech.nilapp.helper.Helper;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+//import jakarta.transaction.Transactional; TODO remove these for  import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.HashSet;
@@ -30,6 +33,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GroupService {
 
+    private final EntityRepository entityRepository;
     private final GroupRepository groupRepository;
     private final UserRepository userRepository;
     private final UserGroupRepository userGroupRepository;
@@ -289,6 +293,83 @@ public class GroupService {
                 .build();
 
         return new CustomResponse<>(dto, HttpStatus.OK, "200");
+    }
+    /**
+     * Attaches one or more existing entities to a group in a single transaction.
+     * Skips any entity IDs already linked to the group.
+     *
+     * @param groupId   The ID of the target group
+     * @param entityIds List of entity IDs to attach
+     * @return CustomResponse summarizing how many links were created
+     */
+    @Transactional
+    public CustomResponse<?> addEntitiesToGroup(Long groupId, List<Long> entityIds) {
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Group not found: " + groupId));
+
+        if (entityIds == null || entityIds.isEmpty()) {
+            return new CustomResponse<>("No entity IDs provided.", HttpStatus.BAD_REQUEST, "400");
+        }
+
+        List<GroupEntity> links = entityIds.stream()
+                .distinct()
+                .filter(eId -> !groupEntityRepository.existsByGroup_GroupIdAndEntities_EntityId(groupId, eId))
+                .map(eId -> {
+                    Entities entity = entityRepository.findById(eId)
+                            .orElseThrow(() -> new EntityNotFoundException("Entity not found: " + eId));
+                    return GroupEntity.builder()
+                            .group(group)
+                            .entities(entity)
+                            .build();
+                })
+                .toList();
+
+        groupEntityRepository.saveAll(links);
+
+        return new CustomResponse<>(
+                "Linked " + links.size() + " entity/entities to group.",
+                HttpStatus.OK,
+                "200"
+        );
+    }
+
+    /**
+     * Attaches one or more existing groups to a single entity in a single transaction.
+     * Skips any group IDs already linked to the entity.
+     *
+     * @param entityId The ID of the target entity
+     * @param groupIds List of group IDs to attach
+     * @return CustomResponse summarizing how many links were created
+     */
+    @Transactional
+    public CustomResponse<?> addGroupsToEntity(Long entityId, List<Long> groupIds) {
+        Entities entity = entityRepository.findById(entityId)
+                .orElseThrow(() -> new EntityNotFoundException("Entity not found: " + entityId));
+
+        if (groupIds == null || groupIds.isEmpty()) {
+            return new CustomResponse<>("No group IDs provided.", HttpStatus.BAD_REQUEST, "400");
+        }
+
+        List<GroupEntity> links = groupIds.stream()
+                .distinct()
+                .filter(gId -> !groupEntityRepository.existsByGroup_GroupIdAndEntities_EntityId(gId, entityId))
+                .map(gId -> {
+                    Group group = groupRepository.findById(gId)
+                            .orElseThrow(() -> new EntityNotFoundException("Group not found: " + gId));
+                    return GroupEntity.builder()
+                            .group(group)
+                            .entities(entity)
+                            .build();
+                })
+                .toList();
+
+        groupEntityRepository.saveAll(links);
+
+        return new CustomResponse<>(
+                "Linked " + links.size() + " group(s) to entity.",
+                HttpStatus.OK,
+                "200"
+        );
     }
 
 

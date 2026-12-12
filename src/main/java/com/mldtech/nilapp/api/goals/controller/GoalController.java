@@ -2,6 +2,7 @@ package com.mldtech.nilapp.api.goals.controller;
 
 import com.mldtech.nilapp.api.goals.model.Goal;
 import com.mldtech.nilapp.api.goals.service.GoalService;
+import com.mldtech.nilapp.api.users.dto.GoalSummaryDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +16,7 @@ public class GoalController {
     private final GoalService service;
 
     @GetMapping
-    public List<Goal> getAllGoals() {
+    public List<GoalSummaryDTO> getAllGoals() {
         return service.getAllGoals();
     }
 

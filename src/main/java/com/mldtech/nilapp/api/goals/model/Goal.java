@@ -1,5 +1,6 @@
 package com.mldtech.nilapp.api.goals.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mldtech.nilapp.api.achievements.model.Achievement;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,7 +25,9 @@ public class Goal {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "achievement_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "groupAchievements"})
     private Achievement achievement;
+
 
     @Column(length = 255)
     private String goal;
@@ -37,6 +40,9 @@ public class Goal {
 
     @Column(name = "goal_lock_date")
     private LocalDateTime goalLockDate;
+
+    @Column(name = "metric_type")
+    private String metricType;
 
 }
 

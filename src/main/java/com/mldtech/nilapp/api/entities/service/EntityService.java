@@ -1,6 +1,13 @@
 package com.mldtech.nilapp.api.entities.service;
 
+import com.mldtech.nilapp.api.EntityAffiliation.model.EntityAffiliation;
+import com.mldtech.nilapp.api.EntityAffiliation.repository.EntityAffiliationRepository;
 import com.mldtech.nilapp.api.GoalInstances.service.GoalInstanceService;
+import com.mldtech.nilapp.api.GroupEntity.model.GroupEntity;
+import com.mldtech.nilapp.api.GroupEntity.repository.GroupEntityRepository;
+import com.mldtech.nilapp.api.UserGroup.repository.UserGroupRepository;
+import com.mldtech.nilapp.api.affiliations.model.Affiliation;
+import com.mldtech.nilapp.api.affiliations.repository.AffiliationRepository;
 import com.mldtech.nilapp.api.entities.model.Entities;
 import com.mldtech.nilapp.api.entities.repository.EntityRepository;
 import com.mldtech.nilapp.api.GoalInstances.repository.GoalInstanceRepository;
@@ -13,10 +20,10 @@ import com.mldtech.nilapp.helper.CustomResponse;
 import com.mldtech.nilapp.helper.Helper;
 import com.mldtech.nilapp.mapper.EntityMapper;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional; // TODO remove jakar transcation and change to spring
 
 import java.time.Instant;
 import java.util.HashSet;
@@ -28,11 +35,17 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EntityService {
 
+    private final AffiliationRepository affiliationRepository;
     private final EntityRepository entityRepository;
-    private final UserRepository userRepository;
-    private final UserEntityRepository userEntityRepository;
+    private final EntityAffiliationRepository entityAffiliationRepository;
     private final GoalInstanceRepository goalInstanceRepository;
+    private final GroupEntityRepository groupEntityRepository;
+    private final UserEntityRepository userEntityRepository;
     private final UserGoalRepository userGoalRepository;
+    private final UserGroupRepository userGroupRepository;
+    private final UserRepository userRepository;
+
+
 
     private final GoalInstanceService goalInstanceService;
     private final Helper helper = new Helper();
@@ -335,7 +348,87 @@ public class EntityService {
         return new CustomResponse<>(dto, HttpStatus.OK, "200");
     }
 
+    /**
+     * Attaches multiple affiliations to an entity after verifying both the entity
+     * and each requested affiliation exist. Deduplicates input IDs and ignores
+     * associations that are already present in the database.
+     *
+     * @param entityId       The ID of the parent entity
+     * @param affiliationIds List of affiliation IDs to link
+     * @return CustomResponse indicating success or validation failure
+     */
+    @Transactional
+    public CustomResponse<?> addAffiliationsToEntity(Long entityId, List<Long> affiliationIds) {
+        Entities entity = entityRepository.findById(entityId)
+                .orElseThrow(() -> new EntityNotFoundException("Entity not found: " + entityId));
 
+        if (affiliationIds == null || affiliationIds.isEmpty()) {
+            return new CustomResponse<>("No affiliation IDs provided.", HttpStatus.BAD_REQUEST, "400");
+        }
+
+        List<EntityAffiliation> linksToSave = affiliationIds.stream()
+                .distinct()
+                .filter(affId -> !entityAffiliationRepository
+                        .existsByEntities_EntityIdAndAffiliation_AffiliationId(entityId, affId))
+                .map(affId -> {
+                    Affiliation affiliation = affiliationRepository.findById(affId)
+                            .orElseThrow(() -> new EntityNotFoundException("Affiliation not found: " + affId));
+                    EntityAffiliation link = new EntityAffiliation();
+                    link.setEntities(entity);
+                    link.setAffiliation(affiliation);
+                    return link;
+                })
+                .toList();
+
+        entityAffiliationRepository.saveAll(linksToSave);
+
+        return new CustomResponse<>(
+                "Added " + linksToSave.size() + " affiliation(s) to entity.",
+                HttpStatus.OK,
+                "200"
+        );
+    }
+
+
+    /**
+     * Retrieves all groups linked to a specific entity, including active member counts
+     * and the requesting user's join status.
+     *
+     * @param entityId The ID of the target entity
+     * @param userId   Optional authenticated user ID to populate the 'joined' flag
+     * @return CustomResponse containing the list of GroupDTOs attached to the entity
+     */
+    @Transactional(readOnly = true)
+    public CustomResponse<List<GroupDTO>> getGroupsByEntityId(Long entityId, Long userId) {
+        if (!entityRepository.existsById(entityId)) {
+            throw new EntityNotFoundException("Entity not found: " + entityId);
+        }
+
+        // Preload the user's active group memberships if userId is provided
+        Set<Long> joinedGroupIds = (userId != null)
+                ? userGroupRepository.findByUser_UserId(userId).stream()
+                  .filter(ug -> ug.getLeftAt() == null)
+                  .map(ug -> ug.getGroup().getGroupId())
+                  .collect(Collectors.toSet())
+                : Set.of();
+
+        List<GroupDTO> groups = groupEntityRepository.findByEntities_EntityId(entityId).stream()
+                .map(GroupEntity::getGroup)
+                .map(g -> GroupDTO.builder()
+                        .groupId(g.getGroupId())
+                        .name(g.getName())
+                        .memberCount(userGroupRepository.countActiveUsersByGroupId(g.getGroupId()))
+                        .joined(joinedGroupIds.contains(g.getGroupId()))
+                        .build())
+                .toList();
+
+        return new CustomResponse<>(
+                "Groups for entity fetched successfully.",
+                groups,
+                HttpStatus.OK,
+                "200"
+        );
+    }
 
 
 
